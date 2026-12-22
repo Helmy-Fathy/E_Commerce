@@ -36,5 +36,11 @@ namespace E_Commerce.API.Controllers
         {
             return ToActionResult(await _orderService.GetOrderByIdAndEmailForUserAsync(id, GetEmailFromToken(), ct));
         }
+
+        [HttpGet("DeliverMethod")]
+        public async Task<ActionResult<IReadOnlyList<DeliveryMethodDto>>> GetDeliveryMethods(CancellationToken ct)
+        {
+            return ToActionResult(await _orderService.GetDeliveryMethodsAsync(ct)); 
+        }
     }
 }
