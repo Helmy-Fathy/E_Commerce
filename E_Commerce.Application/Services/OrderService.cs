@@ -77,9 +77,35 @@ namespace E_Commerce.Application.Services
             else
             {
                 await _basketRepository.DeleteBasketAsync(orderDto.BasketId, ct);
-                return _mapper.Map<OrderToReturnDto>(order); 
+                return _mapper.Map<OrderToReturnDto>(order);
             }
 
+        }
+
+        public async Task<Result<IReadOnlyList<OrderToReturnDto>>> GetAllOrdersForUserAsync(string email, CancellationToken ct = default)
+        {
+            var orders = await _unitOfWork.GetRepository<Order, Guid>().GetAllAsync(new OrderSpecifications(email), ct);
+            if (orders.Any())
+            {
+                return Result<IReadOnlyList<OrderToReturnDto>>.Ok(_mapper.Map<IReadOnlyList<OrderToReturnDto>>(orders));
+            }
+            else
+            {
+                return Error.NotFound("Orders Not Found", "No Orders Found For User");
+            }
+        }
+
+        public async Task<Result<OrderToReturnDto>> GetOrderByIdAndEmailForUserAsync(Guid id, string email, CancellationToken ct = default)
+        {
+            var order = await _unitOfWork.GetRepository<Order, Guid>().GetByIdAsync(new OrderSpecifications(id, email), ct);
+            if (order == null)
+            {
+                return Error.NotFound("Order Is Not Found", $"Order With {id} Is Not Found");
+            }
+            else
+            {
+                return _mapper.Map<OrderToReturnDto>(order);
+            }
         }
     }
 }
