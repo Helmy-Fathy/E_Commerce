@@ -9,7 +9,7 @@ namespace E_Commerce.Application.Contracts
 {
     public interface IPaymentGateway
     {
-        Task<PaymentIntentResult> CreatePaymentIntentAsync(decimal amount, string currency, CancellationToken ct = default);
-        Task<PaymentIntentResult> UpdatePaymentIntentAsync(decimal amount, string paymentIntentId, CancellationToken ct = default);
+        Task<PaymentIntentResult> CreatePaymentIntentAsync(long amount, string currency, CancellationToken ct = default);
+        Task<PaymentIntentResult> UpdatePaymentIntentAsync(long amount, string paymentIntentId, CancellationToken ct = default);
     }
 }
