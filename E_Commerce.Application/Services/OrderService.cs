@@ -37,6 +37,10 @@ namespace E_Commerce.Application.Services
             if (basket.Items.Count == 0)
                 return Error.Validation("Basket Is Empty", $"Can Not Create Order With Basket id {basket.Id}");
 
+            var existingOrder = await _unitOfWork.GetRepository<Order, Guid>().GetByIdAsync(new PaymentIntentSpec(basket.PaymentIntentId), ct);
+            if (existingOrder is not null)
+                _unitOfWork.GetRepository<Order, Guid>().Remove(existingOrder);
+
             var orderItems = new List<OrderItem>(basket.Items.Count);
             var productIds = basket.Items.Select(x => x.Id).ToHashSet();
             var products = (await _unitOfWork.GetRepository<Product, int>()
@@ -67,7 +71,7 @@ namespace E_Commerce.Application.Services
 
             var subTotal = orderItems.Sum(x => x.Quantity * x.Price);
 
-            var order = new Order(email, orderAddress, orderItems, deliveryMethod, subTotal);
+            var order = new Order(email, orderAddress, orderItems, deliveryMethod, subTotal, basket.PaymentIntentId);
             _unitOfWork.GetRepository<Order, Guid>().Add(order);
             var result = await _unitOfWork.SaveChangesAsync(ct);
             if (result == 0)
