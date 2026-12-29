@@ -11,5 +11,7 @@ namespace E_Commerce.Application.Contracts
     public interface IPaymentService
     {
         Task<Result<BasketDto>> CreateOrUpdatePaymentIntentAsync(string basketId, CancellationToken ct = default);
+        Task PaymentSucceeded(string paymentIntentId);
+        Task PaymentFailed(string paymentIntentId); 
     }
 }

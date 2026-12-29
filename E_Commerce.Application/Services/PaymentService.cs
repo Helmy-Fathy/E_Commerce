@@ -7,11 +7,7 @@ using E_Commerce.Domain.Contracts;
 using E_Commerce.Domain.Entities.Orders;
 using E_Commerce.Domain.Entities.Products;
 using Microsoft.Extensions.Options;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace E_Commerce.Application.Services
 {
@@ -84,6 +80,30 @@ namespace E_Commerce.Application.Services
             await _basketRepository.CreateOrUpdateBasketAsync(basket, ct: ct);
 
             return _mapper.Map<BasketDto>(basket);
+        }
+
+        public async Task PaymentFailed(string paymentIntentId)
+        {
+            var order = await _unitOfWork.GetRepository<Order, Guid>().GetByIdAsync(new PaymentIntentSpec(paymentIntentId));
+
+            if (order == null)
+                return;
+
+            order.Status = OrderStatus.PaymentRecieved;
+
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+        public async Task PaymentSucceeded(string paymentIntentId)
+        {
+            var order = await _unitOfWork.GetRepository<Order, Guid>().GetByIdAsync(new PaymentIntentSpec(paymentIntentId));
+
+            if (order == null)
+                return;
+
+            order.Status = OrderStatus.PaymentFailed;
+
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }
