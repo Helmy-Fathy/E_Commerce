@@ -82,7 +82,7 @@ namespace E_Commerce.Application.Services
             return _mapper.Map<BasketDto>(basket);
         }
 
-        public async Task PaymentFailed(string paymentIntentId)
+        public async Task PaymentSucceeded(string paymentIntentId)
         {
             var order = await _unitOfWork.GetRepository<Order, Guid>().GetByIdAsync(new PaymentIntentSpec(paymentIntentId));
 
@@ -94,7 +94,7 @@ namespace E_Commerce.Application.Services
             await _unitOfWork.SaveChangesAsync();
         }
 
-        public async Task PaymentSucceeded(string paymentIntentId)
+        public async Task PaymentFailed(string paymentIntentId)
         {
             var order = await _unitOfWork.GetRepository<Order, Guid>().GetByIdAsync(new PaymentIntentSpec(paymentIntentId));
 
